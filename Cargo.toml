@@ -9,3 +9,10 @@ bevy_egui = "0.39"
 serde = { version = "1", features = ["derive"] }
 ron = "0.10"
 anyhow = "1"
+
+[profile.dev]
+incremental = true
+opt-level = 0
+debug = 1
+codegen-units = 256
+lto = "off"

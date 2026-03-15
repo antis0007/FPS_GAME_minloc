@@ -1,0 +1,44 @@
+diff --git a/.cargo/config.toml b/.cargo/config.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..44fe421cdcc451ad47faecdc58969edcbcc03dbe
+--- /dev/null
++++ b/.cargo/config.toml
+@@ -0,0 +1,2 @@
++[build]
++incremental = true
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..689c1d2e476cd5e3d01bc286e326c71a1c570ce4
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,7 @@
++# Codex development guidance
++
++- Prefer `cargo check` for normal validation.
++- Do not run `cargo clean` unless explicitly requested.
++- Avoid `cargo run` unless runtime behavior must be verified.
++- Keep heavy changes scoped and minimize unnecessary rebuilds.
++- Optimize for iterative Rust development with ChatGPT Codex, minimizing compile times on Codex compute.
+diff --git a/Cargo.toml b/Cargo.toml
+index ed03d167c0a0022ab97077438a1545f5d96acef2..4da37d7f22b5bf492199b89972f2ee6c06f325bc 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,11 +1,18 @@
+ [package]
+ name = "micro_fps"
+ version = "0.1.0"
+ edition = "2024"
+ 
+ [dependencies]
+ bevy = { version = "0.18", default-features = false, features = ["bevy_winit", "bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_ui", "bevy_text", "bevy_state", "bevy_log", "x11", "png", "tonemapping_luts"] }
+ bevy_egui = "0.39"
+ serde = { version = "1", features = ["derive"] }
+ ron = "0.10"
+ anyhow = "1"
++
++[profile.dev]
++incremental = true
++opt-level = 0
++debug = 1
++codegen-units = 256
++lto = "off"
