@@ -28,7 +28,10 @@ pub fn spawn_rocket(
 ) {
     commands.spawn((
         Mesh3d(meshes.add(Sphere::new(0.12))),
-        MeshMaterial3d(materials.add(StandardMaterial { emissive: Color::srgb(1.0, 0.4, 0.1).into(), ..default() })),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            emissive: Color::srgb(1.0, 0.4, 0.1).into(),
+            ..default()
+        })),
         Transform::from_translation(pos),
         Rocket { vel: dir.normalize_or_zero() * 20.0, life: 3.0, dmg },
     ));
@@ -37,19 +40,24 @@ pub fn spawn_rocket(
 fn move_rockets(
     time: Res<Time>,
     mut commands: Commands,
-    mut rockets: Query<(Entity, &mut Transform, &mut Rocket)>,
-    mut players: Query<(&mut Player, &Transform), With<RemotePlayer>>,
+    mut rockets: Query<(Entity, &mut Transform, &mut Rocket), (With<Rocket>, Without<RemotePlayer>)>,
+    mut players: Query<(&mut Player, &Transform), (With<RemotePlayer>, Without<Rocket>)>,
 ) {
     for (e, mut t, mut r) in &mut rockets {
         t.translation += r.vel * time.delta_secs();
         r.life -= time.delta_secs();
+
         let mut hit = r.life <= 0.0;
         for (mut p, pt) in &mut players {
-            if pt.translation.distance(t.translation) < 1.0 {
+            if p.hp > 0 && pt.translation.distance_squared(t.translation) < 1.0 {
                 p.hp -= r.dmg;
                 hit = true;
+                break;
             }
         }
-        if hit { commands.entity(e).despawn(); }
+
+        if hit {
+            commands.entity(e).despawn();
+        }
     }
 }

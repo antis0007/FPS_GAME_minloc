@@ -19,6 +19,17 @@ impl Plugin for WeaponPlugin {
     }
 }
 
+pub fn slot_weapon(slot: usize) -> WeaponKind {
+    match slot {
+        1 => WeaponKind::HeavyPistol,
+        2 => WeaponKind::Smg,
+        3 => WeaponKind::AssaultRifle,
+        4 => WeaponKind::SniperRifle,
+        5 => WeaponKind::RocketLauncher,
+        _ => WeaponKind::AssaultRifle,
+    }
+}
+
 pub fn weapon_name(w: WeaponKind) -> &'static str {
     match w {
         WeaponKind::HeavyPistol => "Heavy Pistol",
@@ -28,6 +39,7 @@ pub fn weapon_name(w: WeaponKind) -> &'static str {
         WeaponKind::RocketLauncher => "Rocket Launcher",
     }
 }
+
 pub fn fire_interval(w: WeaponKind) -> f32 {
     match w {
         WeaponKind::HeavyPistol => 0.35,
@@ -37,6 +49,7 @@ pub fn fire_interval(w: WeaponKind) -> f32 {
         WeaponKind::RocketLauncher => 0.8,
     }
 }
+
 pub fn damage(w: WeaponKind) -> i32 {
     match w {
         WeaponKind::HeavyPistol => 45,
@@ -46,9 +59,7 @@ pub fn damage(w: WeaponKind) -> i32 {
         WeaponKind::RocketLauncher => 120,
     }
 }
-pub fn is_projectile(w: WeaponKind) -> bool {
-    matches!(w, WeaponKind::RocketLauncher)
-}
+
 pub fn recoil(w: WeaponKind) -> f32 {
     match w {
         WeaponKind::HeavyPistol => 0.05,
@@ -57,6 +68,14 @@ pub fn recoil(w: WeaponKind) -> f32 {
         WeaponKind::SniperRifle => 0.09,
         WeaponKind::RocketLauncher => 0.12,
     }
+}
+
+pub fn is_projectile(w: WeaponKind) -> bool {
+    matches!(w, WeaponKind::RocketLauncher)
+}
+
+pub fn auto_fire(w: WeaponKind) -> bool {
+    matches!(w, WeaponKind::Smg | WeaponKind::AssaultRifle)
 }
 
 fn tick_cooldowns(time: Res<Time>, mut q: Query<&mut Cooldown>) {

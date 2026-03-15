@@ -24,13 +24,13 @@ pub struct Solid {
 pub struct MapPlugin;
 impl Plugin for MapPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ArenaMap>()
+        app.insert_resource(fallback_map())
             .add_systems(OnEnter(GameState::InGame), load_map);
     }
 }
 
-fn load_map(mut commands: Commands, cfg: Res<SessionConfig>) {
-    commands.insert_resource(read_map(&cfg.map_path).unwrap_or_else(|_| fallback_map()));
+fn load_map(mut map: ResMut<ArenaMap>, cfg: Res<SessionConfig>) {
+    *map = read_map(&cfg.map_path).unwrap_or_else(|_| fallback_map());
 }
 
 fn read_map(path: &str) -> Result<ArenaMap> {

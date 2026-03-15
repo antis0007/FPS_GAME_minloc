@@ -1,44 +1,58 @@
-diff --git a/.cargo/config.toml b/.cargo/config.toml
-new file mode 100644
-index 0000000000000000000000000000000000000000..44fe421cdcc451ad47faecdc58969edcbcc03dbe
---- /dev/null
-+++ b/.cargo/config.toml
-@@ -0,0 +1,2 @@
-+[build]
-+incremental = true
-diff --git a/AGENTS.md b/AGENTS.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..689c1d2e476cd5e3d01bc286e326c71a1c570ce4
---- /dev/null
-+++ b/AGENTS.md
-@@ -0,0 +1,7 @@
-+# Codex development guidance
-+
-+- Prefer `cargo check` for normal validation.
-+- Do not run `cargo clean` unless explicitly requested.
-+- Avoid `cargo run` unless runtime behavior must be verified.
-+- Keep heavy changes scoped and minimize unnecessary rebuilds.
-+- Optimize for iterative Rust development with ChatGPT Codex, minimizing compile times on Codex compute.
-diff --git a/Cargo.toml b/Cargo.toml
-index ed03d167c0a0022ab97077438a1545f5d96acef2..4da37d7f22b5bf492199b89972f2ee6c06f325bc 100644
---- a/Cargo.toml
-+++ b/Cargo.toml
-@@ -1,11 +1,18 @@
- [package]
- name = "micro_fps"
- version = "0.1.0"
- edition = "2024"
+diff --git a/src/map.rs b/src/map.rs
+index 2079ed90ff2a6a417690276fcbc0da8eb19b414d..3292cd54fa020bba191898299e0073e50cfade33 100644
+--- a/src/map.rs
++++ b/src/map.rs
+@@ -2,50 +2,50 @@ use anyhow::Result;
+ use bevy::prelude::*;
+ use serde::Deserialize;
  
- [dependencies]
- bevy = { version = "0.18", default-features = false, features = ["bevy_winit", "bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_ui", "bevy_text", "bevy_state", "bevy_log", "x11", "png", "tonemapping_luts"] }
- bevy_egui = "0.39"
- serde = { version = "1", features = ["derive"] }
- ron = "0.10"
- anyhow = "1"
-+
-+[profile.dev]
-+incremental = true
-+opt-level = 0
-+debug = 1
-+codegen-units = 256
-+lto = "off"
+ use crate::app_state::{GameState, SessionConfig};
+ 
+ #[derive(Deserialize, Clone, Default, Resource)]
+ pub struct ArenaMap {
+     pub spawn_points: Vec<SpawnPoint>,
+     pub solids: Vec<Solid>,
+ }
+ 
+ #[derive(Deserialize, Clone)]
+ pub struct SpawnPoint {
+     pub pos: [f32; 3],
+ }
+ 
+ #[derive(Deserialize, Clone)]
+ pub struct Solid {
+     pub min: [f32; 3],
+     pub max: [f32; 3],
+ }
+ 
+ pub struct MapPlugin;
+ impl Plugin for MapPlugin {
+     fn build(&self, app: &mut App) {
+-        app.init_resource::<ArenaMap>()
++        app.insert_resource(fallback_map())
+             .add_systems(OnEnter(GameState::InGame), load_map);
+     }
+ }
+ 
+-fn load_map(mut commands: Commands, cfg: Res<SessionConfig>) {
+-    commands.insert_resource(read_map(&cfg.map_path).unwrap_or_else(|_| fallback_map()));
++fn load_map(mut map: ResMut<ArenaMap>, cfg: Res<SessionConfig>) {
++    *map = read_map(&cfg.map_path).unwrap_or_else(|_| fallback_map());
+ }
+ 
+ fn read_map(path: &str) -> Result<ArenaMap> {
+     Ok(ron::from_str(&std::fs::read_to_string(path)?)?)
+ }
+ 
+ fn fallback_map() -> ArenaMap {
+     ArenaMap {
+         spawn_points: vec![SpawnPoint { pos: [0.0, 1.5, 0.0] }, SpawnPoint { pos: [8.0, 1.5, 0.0] }],
+         solids: vec![
+             Solid { min: [-12.0, 0.0, -12.0], max: [12.0, 1.0, 12.0] },
+             Solid { min: [-12.0, 0.0, -12.0], max: [-11.0, 4.0, 12.0] },
+             Solid { min: [11.0, 0.0, -12.0], max: [12.0, 4.0, 12.0] },
+             Solid { min: [-12.0, 0.0, -12.0], max: [12.0, 4.0, -11.0] },
+             Solid { min: [-12.0, 0.0, 11.0], max: [12.0, 4.0, 12.0] },
+         ],
+     }
+ }

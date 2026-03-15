@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use bevy_egui::{EguiContexts, egui};
+use bevy_egui::{egui, EguiContexts};
 
 use crate::app_state::{GameState, SessionConfig};
 
@@ -23,23 +23,14 @@ fn menu_ui(
             ui.label("Minimal Rust multiplayer FPS MVP");
             ui.separator();
             ui.text_edit_singleline(&mut cfg.name);
-            if cfg.name.is_empty() {
-                cfg.name = "Player".into();
-            }
             ui.horizontal(|ui| {
                 ui.label("Address:");
                 ui.text_edit_singleline(&mut cfg.addr);
             });
-            if cfg.addr.is_empty() {
-                cfg.addr = "127.0.0.1:5000".into();
-            }
             ui.horizontal(|ui| {
                 ui.label("Map:");
                 ui.text_edit_singleline(&mut cfg.map_path);
             });
-            if cfg.map_path.is_empty() {
-                cfg.map_path = "maps/arena.ron".into();
-            }
             ui.horizontal(|ui| {
                 if ui.button("Host").clicked() {
                     cfg.host = true;
